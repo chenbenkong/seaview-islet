@@ -10,7 +10,6 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
     Mesh,
     Points,
     DoubleSide,
-    AdditiveBlending,
     MathUtils
   } = THREE;
 
@@ -79,27 +78,6 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
   funnel.renderOrder = 7;
   root.add(funnel);
 
-  const innerUniforms = {
-    time: funnelUniforms.time,
-    amount: funnelUniforms.amount,
-    phase: { value: 2.4 }
-  };
-  const innerMaterial = new ShaderMaterial({
-    name: 'MarineTornadoCore',
-    uniforms: innerUniforms,
-    vertexShader: funnelVertex,
-    fragmentShader: funnelFragment,
-    transparent: true,
-    depthWrite: false,
-    side: DoubleSide,
-    blending: AdditiveBlending
-  });
-  const core = new Mesh(funnelGeometry, innerMaterial);
-  core.position.y = 17;
-  core.scale.set(0.72, 0.96, 0.72);
-  core.renderOrder = 8;
-  root.add(core);
-
   const cloudUniforms = {
     time: funnelUniforms.time,
     amount: funnelUniforms.amount
@@ -122,7 +100,7 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
         float r=length(p*vec2(1.,1.18));
         float n=sin(p.x*8.+time*.31)*sin(p.y*7.-time*.24)*.5+.5;
         n+=sin(p.x*17.-p.y*11.+time*.47)*.22;
-        float alpha=(1.-smoothstep(.20,1.,r))*(.28+n*.42)*clamp(amount,0.,1.);
+        float alpha=(1.-smoothstep(.20,1.,r))*(.18+n*.28)*clamp(amount,0.,1.);
         if(alpha<.01)discard;
         vec3 color=mix(vec3(.19,.24,.28),vec3(.58,.64,.66),n);
         gl_FragColor=vec4(color,alpha);
@@ -134,11 +112,57 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
     depthWrite: false,
     side: DoubleSide
   });
-  const cloud = new Mesh(new PlaneGeometry(70, 70), cloudMaterial);
+  const cloud = new Mesh(new PlaneGeometry(42, 42), cloudMaterial);
   cloud.rotation.x = -Math.PI / 2;
   cloud.position.y = 35;
   cloud.renderOrder = 6;
   root.add(cloud);
+
+  const vortexUniforms = {
+    time: funnelUniforms.time,
+    amount: funnelUniforms.amount
+  };
+  const vortexMaterial = new ShaderMaterial({
+    name: 'MarineTornadoVortex',
+    uniforms: vortexUniforms,
+    vertexShader: `
+      varying vec2 vUv;
+      void main(){
+        vUv=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }
+    `,
+    fragmentShader: `
+      uniform float time,amount;
+      varying vec2 vUv;
+      void main(){
+        vec2 p=(vUv-.5)*2.;
+        float r=length(p);
+        float angle=atan(p.y,p.x);
+        float strength=smoothstep(.02,.45,amount)*min(amount,1.8)/1.8;
+        float fade=(1.-smoothstep(.08,.48,r))*strength;
+        float spiral=pow(.5+.5*sin(angle*3.-r*34.+time*4.6),4.);
+        float filaments=pow(.5+.5*sin(angle*7.+r*21.-time*2.8),8.);
+        float center=1.-smoothstep(.0,.075,r);
+        float foam=clamp(spiral*.76+filaments*.24,0.,1.);
+        float alpha=(.04+foam*.98+center*.20)*fade;
+        if(alpha<.008)discard;
+        vec3 color=mix(vec3(.015,.15,.17),vec3(.72,.84,.83),foam);
+        gl_FragColor=vec4(color,alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    side: DoubleSide
+  });
+  const vortexSurface = new Mesh(new PlaneGeometry(58, 58), vortexMaterial);
+  vortexSurface.rotation.x = -Math.PI / 2;
+  vortexSurface.position.y = 0.28;
+  vortexSurface.renderOrder = 5;
+  root.add(vortexSurface);
 
   const maxParticles = 1800;
   const seeds = new Float32Array(maxParticles * 4);
@@ -180,8 +204,8 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
         vec3 p=vec3(cos(angle)*radius+bend,h*35.,sin(angle)*radius);
         if(seed.w<.25){
           float a=seed.y*6.2831853+time*(.8+seed.z);
-          float r=.5+seed.z*4.8;
-          p=vec3(cos(a)*r,.05+sin(h*3.14159)*(.3+seed.z*1.8),sin(a)*r);
+          float r=3.5+seed.z*7.5;
+          p=vec3(cos(a)*r,.08+sin(h*3.14159)*(.25+seed.z*1.4),sin(a)*r);
         }
         vec4 mv=modelViewMatrix*vec4(p,1.);
         float size=seed.w<.25?3.0+seed.z*5.0:1.2+seed.z*2.8;
@@ -196,7 +220,7 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
       void main(){
         vec2 p=gl_PointCoord-.5;
         float d=length(p);
-        float alpha=(1.-smoothstep(.08,.5,d))*vAlpha*(.22+vSeed*.25);
+        float alpha=(1.-smoothstep(.08,.5,d))*vAlpha*(.12+vSeed*.18);
         if(alpha<.008)discard;
         gl_FragColor=vec4(.72,.80,.81,alpha);
         #include <tonemapping_fragment>
@@ -204,8 +228,7 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
       }
     `,
     transparent: true,
-    depthWrite: false,
-    blending: AdditiveBlending
+    depthWrite: false
   });
   const spray = new Points(sprayGeometry, sprayMaterial);
   spray.frustumCulled = false;
@@ -235,8 +258,8 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
     root.visible = !paused && amount > 0.008;
     if (!root.visible) return;
 
-    const orbit = reducedMotion ? 4.05 : 3.78 + time * 0.02;
-    const radius = 57 + Math.sin(time * 0.081) * 7;
+    const orbit = reducedMotion ? 0.72 : 0.72 + time * 0.02;
+    const radius = 72 + Math.sin(time * 0.081) * 6;
     position.set(Math.cos(orbit) * radius, seaLevel, Math.sin(orbit) * radius);
     root.position.copy(position);
     const scale = 0.62 + Math.min(amount, 1.8) * 0.24;
@@ -259,6 +282,8 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
       position: root.position.toArray(),
       particles: root.visible ? quality : 0,
       drawBudget: root.visible ? 4 : 0
-    })
+    }),
+    waterPosition: position,
+    waterAmount: funnelUniforms.amount
   };
 }
