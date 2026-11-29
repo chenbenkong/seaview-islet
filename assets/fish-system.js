@@ -1,3 +1,6 @@
+const FISH_COUNT_SCALE = 1.8;
+const FISH_SIZE_SCALE = 1.45;
+
 const SPECIES = Object.freeze([
   { id: "aji", label: "竹荚鱼", length: 0.22, count: 16, speed: 0.72, radius: 12, radiusRange: 5, depth: [0.38, 0.78], frequency: 6.4, direction: 1, school: 1.45, pelagic: true },
   { id: "suzuki", label: "海鲈", length: 0.48, count: 8, speed: 0.82, radius: 10, radiusRange: 4, depth: [0.28, 0.62], frequency: 5.2, direction: -1, school: 1.8, pelagic: true },
@@ -12,7 +15,12 @@ const SPECIES = Object.freeze([
   { id: "isaki_young", label: "幼年伊佐木", length: 0.13, count: 12, speed: 0.55, radius: 7.5, radiusRange: 2.5, depth: [0.42, 0.82], frequency: 7.2, direction: 1, school: 1.05 },
   { id: "kasago", label: "鲉鱼", length: 0.24, count: 7, speed: 0.48, radius: 7, radiusRange: 2.5, depth: [0.12, 0.4], frequency: 5.7, direction: -1, school: 1.1 },
   { id: "kuchibuto", label: "黑鲷", length: 0.42, count: 7, speed: 0.64, radius: 10.5, radiusRange: 4, depth: [0.22, 0.58], frequency: 5.5, direction: 1, school: 1.6 }
-].map(Object.freeze));
+].map((spec) => Object.freeze({
+  ...spec,
+  count: Math.round(spec.count * FISH_COUNT_SCALE),
+  length: spec.length * FISH_SIZE_SCALE,
+  school: spec.school * 1.2
+})));
 
 export function createMarineFishSystem(scene, reducedMotion, deps) {
   const {
@@ -250,7 +258,7 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
   function applyQuality(profile) {
     if (profile) qualityProfile = profile;
     const segments = qualityProfile.segments ?? 320;
-    const highBudget = segments >= 320 ? 3 : segments >= 240 ? 2 : 1;
+    const highBudget = segments >= 320 ? 4 : segments >= 240 ? 3 : 2;
     const density = segments >= 320 ? 1 : segments >= 240 ? 0.72 : 0.5;
     activeTotal = 0;
     for (const state of states) {
@@ -469,6 +477,8 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
       loaded,
       error: loadError,
       viewRadius: observableRadius,
+      countScale: FISH_COUNT_SCALE,
+      sizeScale: FISH_SIZE_SCALE,
       radialRange: activeInstances.length ? [
         Math.min(...activeInstances.map((item) => Math.hypot(item.position.x, item.position.z))),
         Math.max(...activeInstances.map((item) => Math.hypot(item.position.x, item.position.z)))
