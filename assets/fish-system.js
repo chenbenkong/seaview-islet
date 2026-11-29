@@ -26,6 +26,7 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
     DynamicDrawUsage,
     MathUtils,
     seaLevel,
+    islandScale = 1,
     seabedHeight,
     surfaceHeight
   } = deps;
@@ -36,6 +37,7 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
 
   const loader = new GLTFLoader();
   const dummy = new Object3D();
+  const heading = new Object3D();
   const transform = new Matrix4();
   const temp = new Vector3();
   const delta = new Vector3();
@@ -70,7 +72,7 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
     return geometry;
   }
 
-  function prepareMaterial(source, state) {
+  function prepareMaterial(source) {
     const material = source.clone();
     material.side = 2;
     material.transparent = false;
@@ -81,35 +83,53 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
     material.envMapIntensity = 0.52;
     material.needsUpdate = true;
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, {
-        fishTime,
-        fishMotion,
-        fishFrequency: { value: state.spec.frequency }
-      });
+      Object.assign(shader.uniforms, { fishTime, fishMotion });
       shader.vertexShader = `
-        attribute float fishPhase;
-        uniform float fishTime, fishMotion, fishFrequency;
+        attribute float fishPhase, fishFrequency, fishAmplitude;
+        uniform float fishTime, fishMotion;
         float marineFishTail(float z) {
-          float weight = clamp((0.22 - z) / 0.72, 0.0, 1.0);
-          return sin(fishTime * fishFrequency + fishPhase - z * 7.0) * 0.065 * weight * weight * fishMotion;
+          float weight = 1.0 - smoothstep(-0.52, 0.46, z);
+          float primary = sin(fishTime * fishFrequency + fishPhase - z * 8.5);
+          float harmonic = sin(fishTime * fishFrequency * 1.87 - fishPhase * 0.63 - z * 13.5);
+          return (primary + harmonic * 0.24) * fishAmplitude * pow(weight, 1.35) * fishMotion;
+        }
+        float marineFishHeave(float z) {
+          float weight = 1.0 - smoothstep(-0.5, 0.4, z);
+          return sin(fishTime * fishFrequency * 0.52 + fishPhase * 0.7 + z * 2.4)
+            * fishAmplitude * 0.11 * weight * fishMotion;
         }
       ` + shader.vertexShader
         .replace(`#include <beginnormal_vertex>`, `#include <beginnormal_vertex>
-          float marineFishSlope = (marineFishTail(position.z + 0.001) - marineFishTail(position.z - 0.001)) / 0.002;
-          objectNormal = normalize(vec3(objectNormal.xy, objectNormal.z - marineFishSlope * objectNormal.x));`)
+          float marineFishSlopeX = (marineFishTail(position.z + 0.001) - marineFishTail(position.z - 0.001)) / 0.002;
+          float marineFishSlopeY = (marineFishHeave(position.z + 0.001) - marineFishHeave(position.z - 0.001)) / 0.002;
+          objectNormal = normalize(vec3(
+            objectNormal.x - marineFishSlopeX * objectNormal.z,
+            objectNormal.y - marineFishSlopeY * objectNormal.z,
+            objectNormal.z
+          ));`)
         .replace(`#include <begin_vertex>`, `#include <begin_vertex>
-          transformed.x += marineFishTail(position.z);`);
+          transformed.x += marineFishTail(position.z);
+          transformed.y += marineFishHeave(position.z);`);
     };
-    material.customProgramCacheKey = () => "seaview-marine-fish-tail-v1";
+    material.customProgramCacheKey = () => "seaview-marine-fish-tail-v2";
     return material;
   }
 
   function createInstances(state, mesh) {
     const geometry = normalizeGeometry(mesh.geometry, mesh.matrixWorld);
     const phases = new Float32Array(state.spec.count);
-    for (let i = 0; i < phases.length; i++) phases[i] = i * 2.399 + state.index * 1.71;
+    const frequencies = new Float32Array(state.spec.count);
+    const amplitudes = new Float32Array(state.spec.count);
+    for (let i = 0; i < phases.length; i++) {
+      const variation = Math.sin(i * 91.7 + state.index * 13.1) * 0.5 + 0.5;
+      phases[i] = i * 2.399 + state.index * 1.71;
+      frequencies[i] = state.spec.frequency * (0.9 + variation * 0.2);
+      amplitudes[i] = (state.spec.id === "tachiuo" ? 0.088 : 0.068) * (0.85 + variation * 0.3);
+    }
     geometry.setAttribute("fishPhase", new InstancedBufferAttribute(phases, 1));
-    const material = prepareMaterial(mesh.material, state);
+    geometry.setAttribute("fishFrequency", new InstancedBufferAttribute(frequencies, 1));
+    geometry.setAttribute("fishAmplitude", new InstancedBufferAttribute(amplitudes, 1));
+    const material = prepareMaterial(mesh.material);
     const instances = new InstancedMesh(geometry, material, state.spec.count);
     instances.name = `Fish_${state.spec.id}`;
     instances.instanceMatrix.setUsage(DynamicDrawUsage);
@@ -174,7 +194,7 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
         let surface = 0;
         for (let attempt = 0; attempt < 12; attempt++) {
           const angle = Math.random() * Math.PI * 2;
-          const radius = state.spec.radius + (Math.random() - 0.5) * state.spec.radiusRange * 2;
+          const radius = (state.spec.radius + (Math.random() - 0.5) * state.spec.radiusRange * 2) * islandScale;
           x = Math.cos(angle) * radius;
           z = Math.sin(angle) * radius * 0.82;
           bed = seabedHeight(x, z);
@@ -186,13 +206,21 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
         const radial = Math.max(0.001, Math.hypot(x, z));
         const direction = state.spec.direction;
         const speed = state.spec.speed * (0.82 + Math.random() * 0.36);
+        const velocity = new Vector3((-z / radial) * speed * direction, 0, (x / radial) * speed * direction);
+        heading.position.set(x, y, z);
+        temp.set(x, y, z).add(velocity);
+        heading.lookAt(temp);
         fish.push({
           species: state,
           specLength: state.spec.length,
           position: new Vector3(x, y, z),
-          velocity: new Vector3((-z / radial) * speed * direction, 0, (x / radial) * speed * direction),
+          velocity,
+          quaternion: heading.quaternion.clone(),
           acceleration: new Vector3(),
           lengthScale: 0.82 + Math.random() * 0.36,
+          headingRate: 2.4 + (1.25 - Math.min(state.spec.speed, 1.2)) * 1.8,
+          speedBias: 0.88 + Math.random() * 0.24,
+          cruisePhase: Math.random() * Math.PI * 2,
           depth,
           seed: Math.random() * 100,
           bank: 0,
@@ -267,9 +295,12 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
       const radial = Math.max(0.001, Math.hypot(item.position.x, item.position.z));
       const radialX = item.position.x / radial;
       const radialZ = item.position.z / radial;
-      const orbitRadius = spec.radius + Math.sin(time * 0.035 + state.index * 1.7) * spec.radiusRange;
+      const orbitRadius = (spec.radius + Math.sin(time * 0.035 + state.index * 1.7) * spec.radiusRange) * islandScale;
+      const minRadius = (spec.radius - spec.radiusRange) * islandScale;
+      const maxRadius = (spec.radius + spec.radiusRange) * islandScale;
       const radiusError = orbitRadius - radial;
-      const cruise = spec.speed * spec.direction;
+      const cruisePulse = 1 + Math.sin(time * 0.23 + item.cruisePhase) * 0.08;
+      const cruise = spec.speed * spec.direction * item.speedBias * cruisePulse;
       desired.set(-radialZ * cruise + radialX * radiusError * 0.42, 0, radialX * cruise + radialZ * radiusError * 0.42);
       acceleration.add(desired).sub(item.velocity).multiplyScalar(0.42);
 
@@ -292,21 +323,23 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
       }
 
       const wander = reducedMotion ? 0 : 1;
-      acceleration.x += Math.sin(time * 0.63 + item.seed) * 0.22 * wander;
-      acceleration.z += Math.cos(time * 0.57 + item.seed * 1.31) * 0.22 * wander;
-      acceleration.y += Math.sin(time * 0.41 + item.seed * 0.77) * 0.16 * wander;
+      acceleration.x += (Math.sin(time * 0.37 + item.seed) + Math.sin(time * 0.83 + item.seed * 1.7) * 0.45) * 0.16 * wander;
+      acceleration.z += (Math.cos(time * 0.31 + item.seed * 1.13) + Math.cos(time * 0.71 + item.seed * 0.79) * 0.4) * 0.16 * wander;
+      acceleration.y += Math.sin(time * 0.29 + item.seed * 0.77) * 0.12 * wander;
 
       const waterColumn = Math.max(0.2, item.surface - item.bed);
-      const targetDepth = item.depth + Math.sin(time * 0.16 + item.seed) * 0.045;
+      const targetDepth = item.depth
+        + Math.sin(time * 0.16 + item.seed) * 0.045
+        + Math.sin(time * 0.41 + item.seed * 0.53) * 0.018;
       const targetY = item.bed + waterColumn * targetDepth;
       acceleration.y += (targetY - item.position.y) * 1.15 - item.velocity.y * 0.9;
 
-      if (radial < spec.radius - spec.radiusRange) {
-        acceleration.x += radialX * (spec.radius - spec.radiusRange - radial) * 0.8;
-        acceleration.z += radialZ * (spec.radius - spec.radiusRange - radial) * 0.8;
-      } else if (radial > spec.radius + spec.radiusRange) {
-        acceleration.x -= radialX * (radial - spec.radius - spec.radiusRange) * 0.8;
-        acceleration.z -= radialZ * (radial - spec.radius - spec.radiusRange) * 0.8;
+      if (radial < minRadius) {
+        acceleration.x += radialX * (minRadius - radial) * 0.8;
+        acceleration.z += radialZ * (minRadius - radial) * 0.8;
+      } else if (radial > maxRadius) {
+        acceleration.x -= radialX * (radial - maxRadius) * 0.8;
+        acceleration.z -= radialZ * (radial - maxRadius) * 0.8;
       }
 
       if (item.bed > seaLevel - 1.15) {
@@ -347,9 +380,10 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
         item.position.y = Math.max(item.bed + 0.12, seaLevel - 0.45);
       }
 
-      if (radial > 29) {
-        item.position.x *= 29 / radial;
-        item.position.z *= 29 / radial;
+      const outerRadius = 29 * islandScale;
+      if (radial > outerRadius) {
+        item.position.x *= outerRadius / radial;
+        item.position.z *= outerRadius / radial;
         item.velocity.x *= -0.35;
         item.velocity.z *= -0.35;
       }
@@ -364,9 +398,12 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
         const item = fish[state.fishStart + i];
         if (!item) continue;
         dummy.position.copy(item.position);
+        heading.position.copy(item.position);
         temp.copy(item.position).add(item.velocity);
-        dummy.lookAt(temp);
-        dummy.rotateZ(item.bank);
+        heading.lookAt(temp);
+        heading.rotateZ(item.bank);
+        item.quaternion.slerp(heading.quaternion, 1 - Math.exp(-item.headingRate * step));
+        dummy.quaternion.copy(item.quaternion);
         dummy.scale.setScalar(item.fits ? state.spec.length * item.lengthScale : 0);
         dummy.updateMatrix();
         if (i < state.highCount) {
