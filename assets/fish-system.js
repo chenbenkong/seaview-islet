@@ -1,17 +1,17 @@
 const SPECIES = Object.freeze([
-  { id: "aji", label: "竹荚鱼", length: 0.22, count: 10, speed: 0.72, radius: 12, radiusRange: 5, depth: [0.38, 0.78], frequency: 6.4, direction: 1, school: 1.45 },
-  { id: "suzuki", label: "海鲈", length: 0.48, count: 6, speed: 0.82, radius: 10, radiusRange: 4, depth: [0.28, 0.62], frequency: 5.2, direction: -1, school: 1.8 },
-  { id: "mebaru", label: "岩鱼", length: 0.26, count: 7, speed: 0.58, radius: 8, radiusRange: 3, depth: [0.22, 0.55], frequency: 5.8, direction: 1, school: 1.25 },
-  { id: "saba", label: "鲭鱼", length: 0.36, count: 9, speed: 0.95, radius: 15, radiusRange: 6, depth: [0.32, 0.72], frequency: 6.8, direction: -1, school: 1.7 },
-  { id: "tachiuo", label: "带鱼", length: 0.68, count: 5, speed: 0.7, radius: 14, radiusRange: 5, depth: [0.18, 0.48], frequency: 4.8, direction: 1, school: 1.6 },
-  { id: "sawara", label: "梭鱼", length: 0.46, count: 5, speed: 1.05, radius: 16, radiusRange: 5, depth: [0.25, 0.58], frequency: 5.6, direction: -1, school: 1.9 },
-  { id: "buri", label: "鰤鱼", length: 0.78, count: 4, speed: 0.92, radius: 18, radiusRange: 4, depth: [0.2, 0.52], frequency: 4.9, direction: 1, school: 2.1 },
-  { id: "hiramasa", label: "缟鰤", length: 0.7, count: 4, speed: 1.02, radius: 17, radiusRange: 5, depth: [0.22, 0.55], frequency: 5.1, direction: -1, school: 2 },
-  { id: "madai", label: "真鲷", length: 0.52, count: 6, speed: 0.62, radius: 9, radiusRange: 3.5, depth: [0.25, 0.6], frequency: 5.4, direction: 1, school: 1.55 },
-  { id: "isaki", label: "伊佐木", length: 0.32, count: 8, speed: 0.68, radius: 11, radiusRange: 4, depth: [0.35, 0.75], frequency: 6.1, direction: -1, school: 1.5 },
-  { id: "isaki_young", label: "幼年伊佐木", length: 0.13, count: 10, speed: 0.55, radius: 7.5, radiusRange: 2.5, depth: [0.42, 0.82], frequency: 7.2, direction: 1, school: 1.05 },
-  { id: "kasago", label: "鲉鱼", length: 0.24, count: 6, speed: 0.48, radius: 7, radiusRange: 2.5, depth: [0.12, 0.4], frequency: 5.7, direction: -1, school: 1.1 },
-  { id: "kuchibuto", label: "黑鲷", length: 0.42, count: 6, speed: 0.64, radius: 10.5, radiusRange: 4, depth: [0.22, 0.58], frequency: 5.5, direction: 1, school: 1.6 }
+  { id: "aji", label: "竹荚鱼", length: 0.22, count: 16, speed: 0.72, radius: 12, radiusRange: 5, depth: [0.38, 0.78], frequency: 6.4, direction: 1, school: 1.45, pelagic: true },
+  { id: "suzuki", label: "海鲈", length: 0.48, count: 8, speed: 0.82, radius: 10, radiusRange: 4, depth: [0.28, 0.62], frequency: 5.2, direction: -1, school: 1.8, pelagic: true },
+  { id: "mebaru", label: "岩鱼", length: 0.26, count: 8, speed: 0.58, radius: 8, radiusRange: 3, depth: [0.22, 0.55], frequency: 5.8, direction: 1, school: 1.25 },
+  { id: "saba", label: "鲭鱼", length: 0.36, count: 14, speed: 0.95, radius: 15, radiusRange: 6, depth: [0.32, 0.72], frequency: 6.8, direction: -1, school: 1.7, pelagic: true },
+  { id: "tachiuo", label: "带鱼", length: 0.68, count: 7, speed: 0.7, radius: 14, radiusRange: 5, depth: [0.18, 0.48], frequency: 4.8, direction: 1, school: 1.6, pelagic: true },
+  { id: "sawara", label: "梭鱼", length: 0.46, count: 8, speed: 1.05, radius: 16, radiusRange: 5, depth: [0.25, 0.58], frequency: 5.6, direction: -1, school: 1.9, pelagic: true },
+  { id: "buri", label: "鰤鱼", length: 0.78, count: 6, speed: 0.92, radius: 18, radiusRange: 4, depth: [0.2, 0.52], frequency: 4.9, direction: 1, school: 2.1, pelagic: true },
+  { id: "hiramasa", label: "缟鰤", length: 0.7, count: 6, speed: 1.02, radius: 17, radiusRange: 5, depth: [0.22, 0.55], frequency: 5.1, direction: -1, school: 2, pelagic: true },
+  { id: "madai", label: "真鲷", length: 0.52, count: 7, speed: 0.62, radius: 9, radiusRange: 3.5, depth: [0.25, 0.6], frequency: 5.4, direction: 1, school: 1.55 },
+  { id: "isaki", label: "伊佐木", length: 0.32, count: 10, speed: 0.68, radius: 11, radiusRange: 4, depth: [0.35, 0.75], frequency: 6.1, direction: -1, school: 1.5 },
+  { id: "isaki_young", label: "幼年伊佐木", length: 0.13, count: 12, speed: 0.55, radius: 7.5, radiusRange: 2.5, depth: [0.42, 0.82], frequency: 7.2, direction: 1, school: 1.05 },
+  { id: "kasago", label: "鲉鱼", length: 0.24, count: 7, speed: 0.48, radius: 7, radiusRange: 2.5, depth: [0.12, 0.4], frequency: 5.7, direction: -1, school: 1.1 },
+  { id: "kuchibuto", label: "黑鲷", length: 0.42, count: 7, speed: 0.64, radius: 10.5, radiusRange: 4, depth: [0.22, 0.58], frequency: 5.5, direction: 1, school: 1.6 }
 ].map(Object.freeze));
 
 export function createMarineFishSystem(scene, reducedMotion, deps) {
@@ -27,6 +27,7 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
     MathUtils,
     seaLevel,
     islandScale = 1,
+    viewRadius = 150,
     seabedHeight,
     surfaceHeight
   } = deps;
@@ -43,8 +44,6 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
   const delta = new Vector3();
   const desired = new Vector3();
   const acceleration = new Vector3();
-  const centroid = new Vector3();
-  const averageVelocity = new Vector3();
   const fishTime = { value: 0 };
   const fishMotion = { value: reducedMotion ? 0 : 1 };
   const states = [];
@@ -54,6 +53,8 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
   let elapsed = 0;
   let activeTotal = 0;
   let qualityProfile = { segments: 320 };
+  let observableRadius = MathUtils.clamp(viewRadius, 60, 280);
+  let currentWind = null;
 
   function normalizeGeometry(source, matrixWorld) {
     const geometry = source.clone();
@@ -164,9 +165,7 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
         low: [],
         active: 0,
         highCount: 0,
-        fishStart: fish.length,
-        centroid: new Vector3(),
-        averageVelocity: new Vector3()
+        fishStart: fish.length
       };
       state.high = collectMeshes(state, high);
       state.low = low ? collectMeshes(state, low) : state.high;
@@ -187,22 +186,34 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
   function initializeFish() {
     for (const state of states) {
       state.fishStart = fish.length;
+      const schoolCount = Math.max(2, Math.min(5, Math.ceil(state.spec.count / 4)));
+      const minimumRatio = Math.min(0.78, (23 * islandScale + 4) / observableRadius);
+      const bandEnd = state.spec.pelagic ? 0.98 : Math.min(0.82, minimumRatio + 0.34);
+      const bandStart = state.spec.pelagic ? Math.max(0.32, minimumRatio * 0.75) : minimumRatio;
+      const spread = Math.min(state.spec.school * 1.9, observableRadius * 0.03);
       for (let i = 0; i < state.spec.count; i++) {
+        const schoolId = i % schoolCount;
+        const schoolAngle = schoolId / schoolCount * Math.PI * 2 + state.index * 0.91;
+        const bandRatio = bandStart + schoolId / (schoolCount - 1) * (bandEnd - bandStart);
         let x = 0;
         let z = 0;
         let bed = -4;
         let surface = 0;
-        for (let attempt = 0; attempt < 12; attempt++) {
-          const angle = Math.random() * Math.PI * 2;
-          const radius = (state.spec.radius + (Math.random() - 0.5) * state.spec.radiusRange * 2) * islandScale;
-          x = Math.cos(angle) * radius;
-          z = Math.sin(angle) * radius * 0.82;
+        for (let attempt = 0; attempt < 16; attempt++) {
+          const ratio = MathUtils.clamp(bandRatio + (Math.random() - 0.5) * 0.08, minimumRatio, 1);
+          const angle = schoolAngle + (Math.random() - 0.5) * Math.min(0.32, spread / Math.max(1, ratio * observableRadius));
+          x = Math.cos(angle) * ratio * observableRadius + (Math.random() - 0.5) * spread;
+          z = Math.sin(angle) * ratio * observableRadius + (Math.random() - 0.5) * spread;
           bed = seabedHeight(x, z);
           surface = surfaceHeight(x, z, 0, 1.6, 0, 0, 0.3).height;
           if (surface - bed > 1.4) break;
         }
         const depth = state.spec.depth[0] + Math.random() * (state.spec.depth[1] - state.spec.depth[0]);
-        const y = bed + Math.max(0.2, surface - bed) * depth;
+        const waterColumn = Math.max(0.2, surface - bed);
+        const visibleColumn = state.spec.pelagic ? Math.min(waterColumn, 7 + state.spec.length * 4) : waterColumn;
+        const y = state.spec.pelagic
+          ? surface - visibleColumn * depth - 0.12
+          : bed + waterColumn * depth;
         const radial = Math.max(0.001, Math.hypot(x, z));
         const direction = state.spec.direction;
         const speed = state.spec.speed * (0.82 + Math.random() * 0.36);
@@ -212,6 +223,9 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
         heading.lookAt(temp);
         fish.push({
           species: state,
+          schoolId,
+          rangeRatio: MathUtils.clamp(radial / observableRadius, minimumRatio, 1),
+          orbitRatio: MathUtils.clamp(radial / observableRadius, minimumRatio, 1),
           specLength: state.spec.length,
           position: new Vector3(x, y, z),
           velocity,
@@ -266,25 +280,10 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
 
   function update(dt, time, wind) {
     if (!loaded) return;
+    currentWind = wind;
     const step = Math.min(Math.max(dt, 0), 0.05);
     elapsed = time;
     fishTime.value = reducedMotion ? 0 : time;
-
-    for (const state of states) {
-      state.centroid.set(0, 0, 0);
-      state.averageVelocity.set(0, 0, 0);
-      let count = 0;
-      for (const item of fish) {
-        if (item.species !== state) continue;
-        state.centroid.add(item.position);
-        state.averageVelocity.add(item.velocity);
-        count++;
-      }
-      if (count) {
-        state.centroid.multiplyScalar(1 / count);
-        state.averageVelocity.multiplyScalar(1 / count);
-      }
-    }
 
     for (const item of fish) {
       const state = item.species;
@@ -295,24 +294,37 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
       const radial = Math.max(0.001, Math.hypot(item.position.x, item.position.z));
       const radialX = item.position.x / radial;
       const radialZ = item.position.z / radial;
-      const orbitRadius = (spec.radius + Math.sin(time * 0.035 + state.index * 1.7) * spec.radiusRange) * islandScale;
-      const minRadius = (spec.radius - spec.radiusRange) * islandScale;
-      const maxRadius = (spec.radius + spec.radiusRange) * islandScale;
+      const orbitRadius = item.orbitRatio * observableRadius * (1 + Math.sin(time * 0.035 + item.seed * 1.7) * 0.025);
+      const tolerance = observableRadius * 0.035;
+      const minRadius = Math.max(20 * islandScale, orbitRadius - tolerance);
+      const maxRadius = orbitRadius + tolerance;
       const radiusError = orbitRadius - radial;
       const cruisePulse = 1 + Math.sin(time * 0.23 + item.cruisePhase) * 0.08;
       const cruise = spec.speed * spec.direction * item.speedBias * cruisePulse;
       desired.set(-radialZ * cruise + radialX * radiusError * 0.42, 0, radialX * cruise + radialZ * radiusError * 0.42);
       acceleration.add(desired).sub(item.velocity).multiplyScalar(0.42);
 
-      delta.copy(state.centroid).sub(item.position);
-      acceleration.addScaledVector(delta, 0.075);
-      delta.copy(state.averageVelocity).sub(item.velocity);
-      acceleration.addScaledVector(delta, 0.22);
-
+      const schoolRange = spec.school * 4;
+      let neighbors = 0;
+      let schoolX = 0;
+      let schoolY = 0;
+      let schoolZ = 0;
+      let schoolVX = 0;
+      let schoolVY = 0;
+      let schoolVZ = 0;
       for (const other of fish) {
         if (other === item) continue;
         delta.copy(item.position).sub(other.position);
         const distanceSq = delta.lengthSq();
+        if (other.species === state && other.schoolId === item.schoolId && distanceSq < schoolRange * schoolRange && distanceSq > 0.0001) {
+          neighbors++;
+          schoolX += other.position.x;
+          schoolY += other.position.y;
+          schoolZ += other.position.z;
+          schoolVX += other.velocity.x;
+          schoolVY += other.velocity.y;
+          schoolVZ += other.velocity.z;
+        }
         if (other.species === state && distanceSq < spec.school * spec.school && distanceSq > 0.0001) {
           const distance = Math.sqrt(distanceSq);
           acceleration.addScaledVector(delta, ((spec.school - distance) / spec.school) * 1.9 / distance);
@@ -320,6 +332,15 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
           const distance = Math.sqrt(distanceSq);
           acceleration.addScaledVector(delta, (3.5 - distance) * 1.35 / distance);
         }
+      }
+      if (neighbors > 1) {
+        const inverse = 1 / neighbors;
+        acceleration.x += (schoolX * inverse - item.position.x) * 0.055;
+        acceleration.y += (schoolY * inverse - item.position.y) * 0.035;
+        acceleration.z += (schoolZ * inverse - item.position.z) * 0.055;
+        acceleration.x += (schoolVX * inverse - item.velocity.x) * 0.18;
+        acceleration.y += (schoolVY * inverse - item.velocity.y) * 0.12;
+        acceleration.z += (schoolVZ * inverse - item.velocity.z) * 0.18;
       }
 
       const wander = reducedMotion ? 0 : 1;
@@ -331,7 +352,10 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
       const targetDepth = item.depth
         + Math.sin(time * 0.16 + item.seed) * 0.045
         + Math.sin(time * 0.41 + item.seed * 0.53) * 0.018;
-      const targetY = item.bed + waterColumn * targetDepth;
+      const visibleColumn = spec.pelagic ? Math.min(waterColumn, 7 + spec.length * 4) : waterColumn;
+      const targetY = spec.pelagic
+        ? item.surface - visibleColumn * targetDepth - 0.12
+        : item.bed + waterColumn * targetDepth;
       acceleration.y += (targetY - item.position.y) * 1.15 - item.velocity.y * 0.9;
 
       if (radial < minRadius) {
@@ -380,7 +404,7 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
         item.position.y = Math.max(item.bed + 0.12, seaLevel - 0.45);
       }
 
-      const outerRadius = 29 * islandScale;
+      const outerRadius = observableRadius * 1.08;
       if (radial > outerRadius) {
         item.position.x *= outerRadius / radial;
         item.position.z *= outerRadius / radial;
@@ -417,10 +441,38 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
     }
   }
 
+  function setViewRange(radius) {
+    observableRadius = MathUtils.clamp(Number(radius) || 150, 60, 280);
+    if (!loaded) return observableRadius;
+    const minimumRatio = Math.min(0.78, (23 * islandScale + 4) / observableRadius);
+    for (const item of fish) {
+      const angle = Math.atan2(item.position.z, item.position.x);
+      item.orbitRatio = Math.max(item.rangeRatio, minimumRatio);
+      const distance = item.orbitRatio * observableRadius;
+      item.position.x = Math.cos(angle) * distance;
+      item.position.z = Math.sin(angle) * distance;
+      item.environmentTimer = 0;
+      updateEnvironment(item, 0, elapsed, currentWind);
+      const waterColumn = Math.max(0.2, item.surface - item.bed);
+      const visibleColumn = item.species.spec.pelagic ? Math.min(waterColumn, 7 + item.species.spec.length * 4) : waterColumn;
+      item.position.y = item.species.spec.pelagic
+        ? item.surface - visibleColumn * item.depth - 0.12
+        : item.bed + waterColumn * item.depth;
+      item.velocity.y = 0;
+    }
+    return observableRadius;
+  }
+
   function status() {
+    const activeInstances = fish.filter((item, index) => index >= item.species.fishStart && index < item.species.fishStart + item.species.active);
     return {
       loaded,
       error: loadError,
+      viewRadius: observableRadius,
+      radialRange: activeInstances.length ? [
+        Math.min(...activeInstances.map((item) => Math.hypot(item.position.x, item.position.z))),
+        Math.max(...activeInstances.map((item) => Math.hypot(item.position.x, item.position.z)))
+      ] : [0, 0],
       count: loaded ? activeTotal : 0,
       perSpecies: states.length ? Math.min(...states.map((state) => state.active)) : 0,
       species: states.map((state) => ({
@@ -434,6 +486,9 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
           .filter((item) => item.species === state)
           .slice(0, state.active)
           .map((item) => ({
+            schoolId: item.schoolId,
+            rangeRatio: item.rangeRatio,
+            orbitRatio: item.orbitRatio,
             position: item.position.toArray(),
             velocity: item.velocity.toArray(),
             bed: item.bed,
@@ -444,5 +499,5 @@ export function createMarineFishSystem(scene, reducedMotion, deps) {
     };
   }
 
-  return { group, ready, update, setQuality: applyQuality, status };
+  return { group, ready, update, setQuality: applyQuality, setViewRange, status };
 }
