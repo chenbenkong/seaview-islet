@@ -51,12 +51,12 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
     uniform float amount;
     varying float vHeight,vNoise,vRim;
     void main(){
-      float bands=.48+.30*sin(vHeight*92.-vNoise*7.)+.16*sin(vHeight*171.+vNoise*11.);
-      float filament=pow(vNoise,2.2)*.68+smoothstep(.38,.82,bands)*.52;
+      float bands=.50+.20*sin(vHeight*54.-vNoise*4.)+.10*sin(vHeight*97.+vNoise*7.);
+      float filament=pow(vNoise,1.7)*.58+smoothstep(.44,.76,bands)*.22;
       float ends=smoothstep(0.,.055,vHeight)*(1.-smoothstep(.91,1.,vHeight));
-      float alpha=(.16+filament*.42+vRim*.24)*ends*clamp(amount,0.,1.);
+      float alpha=(.13+filament*.36+vRim*.20)*ends*clamp(amount,0.,1.);
       if(alpha<.008)discard;
-      vec3 color=mix(vec3(.15,.19,.22),vec3(.64,.70,.72),vNoise*.55+vRim*.35);
+      vec3 color=mix(vec3(.23,.27,.29),vec3(.67,.72,.73),clamp(vNoise*.55+vRim*.35,0.,1.));
       gl_FragColor=vec4(color,alpha);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -258,8 +258,8 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
     root.visible = !paused && amount > 0.008;
     if (!root.visible) return;
 
-    const orbit = reducedMotion ? 0.72 : 0.72 + time * 0.02;
-    const radius = 72 + Math.sin(time * 0.081) * 6;
+    const orbit = reducedMotion ? 0.72 : 0.72 + time * 0.052;
+    const radius = 96 + 138 * (0.5 + 0.5 * Math.sin(time * 0.023));
     position.set(Math.cos(orbit) * radius, seaLevel, Math.sin(orbit) * radius);
     root.position.copy(position);
     const scale = 0.62 + Math.min(amount, 1.8) * 0.24;
