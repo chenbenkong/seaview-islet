@@ -9,6 +9,7 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
     ShaderMaterial,
     Mesh,
     Points,
+    FrontSide,
     DoubleSide,
     MathUtils
   } = THREE;
@@ -26,7 +27,7 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
 
   const funnelVertex = `
     uniform float time,phase;
-    varying float vHeight,vNoise,vRim;
+    varying float vHeight,vRim,vAngle;
     void main(){
       float h=clamp((position.y+17.)/34.,0.,1.);
       float angle=atan(position.z,position.x);
@@ -42,21 +43,40 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
       vec3 n=normalize(normalMatrix*normal);
       vRim=pow(1.-abs(dot(n,normalize(-mv.xyz))),1.35);
       vHeight=h;
-      vNoise=sin(angle*7.+h*31.-time*5.1)*.5+.5;
+      vAngle=angle;
       gl_Position=projectionMatrix*mv;
     }
   `;
 
   const funnelFragment = `
-    uniform float amount;
-    varying float vHeight,vNoise,vRim;
+    uniform float time,amount;
+    varying float vHeight,vRim,vAngle;
+    float hash21(vec2 p){
+      return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);
+    }
+    float valueNoise(vec2 p){
+      vec2 i=floor(p),f=fract(p);
+      f=f*f*(3.-2.*f);
+      return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),mix(hash21(i+vec2(0.,1.)),hash21(i+vec2(1.,1.)),f.x),f.y);
+    }
+    float fbm(vec2 p){
+      float value=0.,weight=.5;
+      for(int octave=0;octave<4;octave++){
+        value+=valueNoise(p)*weight;
+        p=p*2.03+vec2(17.1,9.2);
+        weight*=.5;
+      }
+      return value;
+    }
     void main(){
-      float bands=.50+.20*sin(vHeight*54.-vNoise*4.)+.10*sin(vHeight*97.+vNoise*7.);
-      float filament=pow(vNoise,1.7)*.58+smoothstep(.44,.76,bands)*.22;
+      vec2 flow=vec2(sin(vAngle)*2.3+time*.22,vHeight*11.-time*.72+cos(vAngle)*1.6);
+      float turbulence=fbm(flow);
+      float ribbons=pow(.5+.5*sin(vAngle*9.+vHeight*19.-time*2.4+turbulence*5.),7.);
+      float density=clamp(turbulence*.72+ribbons*.28,0.,1.);
       float ends=smoothstep(0.,.055,vHeight)*(1.-smoothstep(.91,1.,vHeight));
-      float alpha=(.13+filament*.36+vRim*.20)*ends*clamp(amount,0.,1.);
+      float alpha=(.065+density*.30+vRim*.14)*ends*clamp(amount,0.,1.);
       if(alpha<.008)discard;
-      vec3 color=mix(vec3(.23,.27,.29),vec3(.67,.72,.73),clamp(vNoise*.55+vRim*.35,0.,1.));
+      vec3 color=mix(vec3(.56,.64,.68),vec3(.96,.98,1.),clamp(density*.58+vRim*.42,0.,1.));
       gl_FragColor=vec4(color,alpha);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -71,7 +91,7 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
     fragmentShader: funnelFragment,
     transparent: true,
     depthWrite: false,
-    side: DoubleSide
+    side: FrontSide
   });
   const funnel = new Mesh(funnelGeometry, funnelMaterial);
   funnel.position.y = 17;
@@ -100,9 +120,9 @@ export function createMarineTornadoSystem(scene, THREE, { reducedMotion = false 
         float r=length(p*vec2(1.,1.18));
         float n=sin(p.x*8.+time*.31)*sin(p.y*7.-time*.24)*.5+.5;
         n+=sin(p.x*17.-p.y*11.+time*.47)*.22;
-        float alpha=(1.-smoothstep(.20,1.,r))*(.18+n*.28)*clamp(amount,0.,1.);
-        if(alpha<.01)discard;
-        vec3 color=mix(vec3(.19,.24,.28),vec3(.58,.64,.66),n);
+        float alpha=(1.-smoothstep(.18,1.,r))*(.08+n*.20)*clamp(amount,0.,1.);
+        if(alpha<.008)discard;
+        vec3 color=mix(vec3(.56,.64,.68),vec3(.94,.97,.99),clamp(n,0.,1.));
         gl_FragColor=vec4(color,alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
